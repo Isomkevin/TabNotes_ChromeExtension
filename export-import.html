@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TabNotes - Export/Import</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    .container {
+      padding: 20px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .section {
+      margin-bottom: 30px;
+      padding: 20px;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .section h2 {
+      margin-top: 0;
+      margin-bottom: 15px;
+      color: var(--primary-color);
+    }
+    
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .stats {
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+    
+    .import-details {
+      margin-top: 15px;
+      padding: 10px;
+      background-color: #f1f3f5;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+    
+    .import-list {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 10px;
+      padding: 10px;
+      background-color: white;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .import-item {
+      margin-bottom: 5px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .import-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    
+    .import-title {
+      font-weight: 500;
+    }
+    
+    .import-url {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      word-break: break-all;
+    }
+    
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 20px;
+      color: var(--primary-color);
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    
+    .back-btn i {
+      margin-right: 5px;
+    }
+    
+    #import-file {
+      display: none;
+    }
+    
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      background-color: #e9ecef;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .file-label:hover {
+      background-color: #dee2e6;
+    }
+    
+    .file-label i {
+      margin-right: 5px;
+    }
+    
+    .selected-file {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-btn" id="back-btn">
+      <i class="fas fa-arrow-left"></i> Back to TabNotes
+    </a>
+    
+    <header>
+      <h1>🔖 TabNotes</h1>
+      <div class="subtitle">Export & Import</div>
+    </header>
+    
+    <div class="section">
+      <h2>Export Your Tabs</h2>
+      <p>Download all your saved tabs as a JSON file that you can backup or import later.</p>
+      
+      <div class="action-row">
+        <button id="export-btn" class="action-btn">
+          <i class="fas fa-download"></i> Export Tabs
+        </button>
+        <div class="stats" id="export-stats">
+          You have <span id="tab-count">0</span> saved tabs.
+        </div>
+      </div>
+    </div>
+    
+    <div class="section">
+      <h2>Import Tabs</h2>
+      <p>Import tabs from a previously exported TabNotes JSON file.</p>
+      
+      <div class="action-row">
+        <label for="import-file" class="file-label">
+          <i class="fas fa-file"></i> Choose File
+        </label>
+        <input type="file" id="import-file" accept=".json">
+        <button id="import-btn" class="action-btn" disabled>
+          <i class="fas fa-upload"></i> Import Tabs
+        </button>
+      </div>
+      
+      <div class="selected-file" id="selected-file">
+        No file selected
+      </div>
+      
+      <div class="import-details hidden" id="import-details">
+        <div id="import-summary"></div>
+        <div class="import-list" id="import-list"></div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="utils.js"></script>
+  <script src="export-import.js"></script>
+</body>
+</html>

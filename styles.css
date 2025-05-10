@@ -1,0 +1,361 @@
+:root {
+    --primary-color: #4a6ee0;
+    --primary-light: #eaeffc;
+    --primary-dark: #2c4bb0;
+    --text-dark: #333;
+    --text-light: #666;
+    --background: #fff;
+    --success: #4caf50;
+    --warning: #ff9800;
+    --error: #f44336;
+    --border-color: #e0e0e0;
+    --shadow: rgba(0, 0, 0, 0.1);
+  }
+  
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    width: 380px;
+    height: 520px;
+    color: var(--text-dark);
+    background-color: var(--background);
+    overflow: hidden;
+  }
+  
+  .container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  header {
+    padding: 12px 16px;
+    background-color: var(--primary-color);
+    color: white;
+    box-shadow: 0 2px 5px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  
+  .header-actions {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    display: flex;
+  }
+  
+  h1 {
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+  }
+  
+  .subtitle {
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+  
+  .tab-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  
+  .tab-buttons {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .tab-btn {
+    flex: 1;
+    padding: 12px;
+    font-size: 0.9rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .tab-btn.active {
+    color: var(--primary-color);
+    font-weight: 600;
+    border-bottom: 2px solid var(--primary-color);
+  }
+  
+  .panel {
+    flex: 1;
+    display: none;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  
+  .panel.active {
+    display: block;
+  }
+  
+  .current-tab-info {
+    background-color: var(--primary-light);
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+  
+  .url-display {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+  
+  .title-display {
+    font-weight: 600;
+  }
+  
+  .form-group {
+    margin-bottom: 16px;
+  }
+  
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  
+  input[type="text"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+  
+  textarea {
+    height: 80px;
+    resize: none;
+  }
+  
+  .reminder-section {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .reminder-section label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  
+  .reminder-section input[type="checkbox"] {
+    margin-right: 8px;
+  }
+  
+  #reminder-options {
+    margin-top: 8px;
+  }
+  
+  .hidden {
+    display: none;
+  }
+  
+  .action-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  .action-btn:hover {
+    background-color: var(--primary-dark);
+  }
+  
+  .search-filter {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  
+  .search-filter input {
+    flex: 1;
+  }
+  
+  .tags-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  
+  .tag {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .tag.active {
+    background-color: var(--primary-color);
+    color: white;
+  }
+  
+  .tabs-list {
+    flex: 1;
+    overflow-y: auto;
+  }
+  
+  .saved-tab {
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-left: 3px solid var(--primary-color);
+  }
+  
+  .saved-tab-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  
+  .saved-tab-url {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .saved-tab-notes {
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+  }
+  
+  .saved-tab-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+  }
+  
+  .saved-tab-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  
+  .saved-tab-tag {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    padding: 2px 6px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+  }
+  
+  .saved-tab-reminder {
+    color: var(--warning);
+    display: flex;
+    align-items: center;
+  }
+  
+  .saved-tab-reminder i {
+    margin-right: 4px;
+  }
+  
+  .saved-tab-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  
+  .tab-action-btn {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s;
+  }
+  
+  .tab-action-btn i {
+    margin-right: 4px;
+  }
+  
+  .open-btn {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+  }
+  
+  .open-btn:hover {
+    background-color: var(--primary-color);
+    color: white;
+  }
+  
+  .delete-btn {
+    background-color: #ffebee;
+    color: var(--error);
+  }
+  
+  .delete-btn:hover {
+    background-color: var(--error);
+    color: white;
+  }
+  
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: var(--text-light);
+    text-align: center;
+  }
+  
+  .empty-state i {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+  
+  .success-message {
+    background-color: #e8f5e9;
+    color: var(--success);
+    padding: 12px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    text-align: center;
+    font-weight: 500;
+    display: none;
+  }
+  
+  .success-message.show {
+    display: block;
+    animation: fadeOut 3s forwards;
+    animation-delay: 2s;
+  }
+  
+  @keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
