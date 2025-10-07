@@ -76,14 +76,17 @@
       
       <div id="my-tabs-panel" class="panel">
         <div class="search-filter">
-          <input type="text" id="search-tabs" placeholder="Search tabs, notes, or tags...">
-          <br></br>
-          <label for="filter-by" class="visually-hidden">Filter by:</label>
-          <select id="filter-by">
-            <option value="all">All</option>
-            <option value="today">Added Today</option>
-            <option value="reminders">With Reminders</option>
-          </select>
+          <div class="search-section">
+            <input type="text" id="search-tabs" placeholder="Search tabs, notes, or tags...">
+          </div>
+          <div class="filter-section">
+            <label for="filter-by">Filter by:</label>
+            <select id="filter-by">
+              <option value="all">All</option>
+              <option value="today">Added Today</option>
+              <option value="reminders">With Reminders</option>
+            </select>
+          </div>
         </div>
         
         <div class="tags-filter" id="tags-filter">

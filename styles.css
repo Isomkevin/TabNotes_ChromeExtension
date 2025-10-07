@@ -187,12 +187,52 @@
   
   .search-filter {
     display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
   }
-  
-  .search-filter input {
-    flex: 1;
+
+  .search-section {
+    width: 100%;
+  }
+
+  .search-section input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+  }
+
+  .filter-section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .filter-section label {
+    font-weight: 500;
+    color: var(--text-color);
+    white-space: nowrap;
+    font-size: 0.9rem;
+  }
+
+  .filter-section select {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background-color: white;
+    min-width: 120px;
+  }
+
+  .filter-section select:focus,
+  .search-section input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
   }
   
   .tags-filter {

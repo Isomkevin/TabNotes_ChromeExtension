@@ -28,6 +28,20 @@ chrome.runtime.onInstalled.addListener(() => {
       console.log(`Reminder canceled for tab ID: ${message.id}`);
       sendResponse({ success: true });
     }
+    else if (message.action === 'testNotification') {
+      // Test notification function with longer display time
+      chrome.notifications.create('test_notification', {
+        type: 'basic',
+        iconUrl: 'icons/icon128.png',
+        title: 'TabNotes Test',
+        message: 'This is a test notification to check if notifications are working',
+        requireInteraction: true,
+        priority: 2
+      });
+      
+      console.log('Test notification sent');
+      sendResponse({ success: true });
+    }
     
     return true; // Required to use sendResponse asynchronously
   });
@@ -36,12 +50,16 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.alarms.onAlarm.addListener((alarm) => {
     const tabId = alarm.name;
     
+    console.log(`Alarm triggered for tab ID: ${tabId}`);
+    
     // Get the tab data from storage
     chrome.storage.sync.get({ savedTabs: [] }, (data) => {
       const tab = data.savedTabs.find(t => t.id === tabId);
       
       if (tab) {
-        // Show notification
+        console.log(`Creating notification for tab: ${tab.title}`);
+        
+        // Show notification with longer display time
         chrome.notifications.create(`reminder_${tabId}`, {
           type: 'basic',
           iconUrl: 'icons/icon128.png',
@@ -52,8 +70,17 @@ chrome.runtime.onInstalled.addListener(() => {
             { title: 'Open Tab' },
             { title: 'Dismiss' }
           ],
+          requireInteraction: true,
           priority: 2
+        }, (notificationId) => {
+          if (chrome.runtime.lastError) {
+            console.error('Notification creation failed:', chrome.runtime.lastError);
+          } else {
+            console.log('Notification created successfully:', notificationId);
+          }
         });
+      } else {
+        console.error(`Tab not found for ID: ${tabId}`);
       }
     });
   });
@@ -101,7 +128,8 @@ chrome.runtime.onInstalled.addListener(() => {
             { title: 'Open Tab' },
             { title: 'Dismiss' }
           ],
-          priority: 1
+          requireInteraction: true,
+          priority: 2
         });
       });
     });

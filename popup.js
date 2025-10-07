@@ -87,6 +87,20 @@ document.addEventListener('DOMContentLoaded', () => {
         chrome.tabs.create({ url: chrome.runtime.getURL('export-import.html') });
       });
     }
+
+    // Test notification button
+    const testNotificationBtn = document.getElementById('test-notification-btn');
+    if (testNotificationBtn) {
+      testNotificationBtn.addEventListener('click', () => {
+        chrome.runtime.sendMessage({ action: 'testNotification' }, (response) => {
+          if (chrome.runtime.lastError) {
+            console.error('Error sending test notification:', chrome.runtime.lastError);
+          } else {
+            console.log('Test notification sent successfully');
+          }
+        });
+      });
+    }
   
     // Function to get current tab
     function getCurrentTab() {
