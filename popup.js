@@ -12,6 +12,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const reminderOptions = document.getElementById('reminder-options');
     const reminderDate = document.getElementById('reminder-date');
     const saveBtn = document.getElementById('save-btn');
+    const editingTabIdInput = document.getElementById('editing-tab-id');
+    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+    const repeatReminderToggle = document.getElementById('repeat-reminder-toggle');
+    const repeatOptions = document.getElementById('repeat-options');
+    const repeatFrequencySelect = document.getElementById('repeat-frequency');
     const searchTabsInput = document.getElementById('search-tabs');
     const filterBySelect = document.getElementById('filter-by');
     const tagsFilterContainer = document.getElementById('tags-filter');
@@ -51,8 +56,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   
+    // Toggle repeat reminder options
+    repeatReminderToggle.addEventListener('change', () => {
+      if (repeatReminderToggle.checked) {
+        repeatOptions.classList.remove('hidden');
+      } else {
+        repeatOptions.classList.add('hidden');
+      }
+    });
+  
     // Save tab button click handler
     saveBtn.addEventListener('click', saveCurrentTab);
+  
+    // Cancel edit button handler
+    cancelEditBtn.addEventListener('click', cancelEditing);
   
     // Search and filter functionality
     searchTabsInput.addEventListener('input', () => {
@@ -88,41 +105,111 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tabs.length > 0) {
           const currentTab = tabs[0];
           const tabData = {
-            id: generateId(),
+            id: editingTabIdInput.value || generateId(),
             url: currentTab.url,
             title: currentTab.title,
             notes: tabNoteInput.value.trim(),
             tags: tabTagsInput.value.split(',').map(tag => tag.trim()).filter(tag => tag !== ''),
-            createdAt: new Date().toISOString(),
-            reminder: reminderToggle.checked ? reminderDate.value : null
+            createdAt: editingTabIdInput.value ? tabData.createdAt : new Date().toISOString(),
+            reminder: reminderToggle.checked ? reminderDate.value : null,
+            repeatReminder: reminderToggle.checked && repeatReminderToggle.checked ? repeatFrequencySelect.value : null
           };
   
           // Save to Chrome storage
           chrome.storage.sync.get({ savedTabs: [] }, (data) => {
             const savedTabs = data.savedTabs;
-            savedTabs.push(tabData);
             
-            chrome.storage.sync.set({ savedTabs }, () => {
-              // Show success message
-              showSuccessMessage('Tab saved successfully!');
-              
-              // Reset form
-              tabNoteInput.value = '';
-              tabTagsInput.value = '';
-              reminderToggle.checked = false;
-              reminderOptions.classList.add('hidden');
-              
-              // If a reminder was set, create an alarm
-              if (tabData.reminder) {
-                const reminderTime = new Date(tabData.reminder).getTime();
-                chrome.runtime.sendMessage({
-                  action: 'setReminder',
-                  id: tabData.id,
-                  title: tabData.title,
-                  time: reminderTime
+            if (editingTabIdInput.value) {
+              // Update existing tab
+              const tabIndex = savedTabs.findIndex(t => t.id === editingTabIdInput.value);
+              if (tabIndex > -1) {
+                // Preserve original createdAt if it exists and the new tabData doesn't have it
+                if (savedTabs[tabIndex].createdAt && !tabData.createdAt) {
+                    tabData.createdAt = savedTabs[tabIndex].createdAt;
+                }
+                savedTabs[tabIndex] = tabData;
+                chrome.storage.sync.set({ savedTabs }, () => {
+                  showSuccessMessage('Tab updated successfully!');
+                  cancelEditing(); // Reset form after update
+
+                  // If a reminder was set or updated, create/update the alarm
+                  if (tabData.reminder) {
+                    const reminderTime = new Date(tabData.reminder).getTime();
+                    const alarmInfo = {
+                      when: reminderTime
+                    };
+
+                    // Add repeating logic
+                    if (tabData.repeatReminder === 'daily') {
+                      alarmInfo.periodInMinutes = 24 * 60; // Daily
+                    } else if (tabData.repeatReminder === 'weekly') {
+                      alarmInfo.periodInMinutes = 7 * 24 * 60; // Weekly
+                    } else if (tabData.repeatReminder === 'monthly') {
+                      console.warn('Monthly reminders are not fully supported with chrome.alarms. Setting a single reminder.');
+                    }
+
+                    chrome.alarms.create(tabData.id, alarmInfo);
+
+                    // No need to send message to background here, alarm listener in background handles notifications
+                    // chrome.runtime.sendMessage({
+                    //   action: 'setReminder',
+                    //   id: tabData.id,
+                    //   title: tabData.title,
+                    //   time: reminderTime,
+                    //   repeat: tabData.repeatReminder // Include repeat info in message
+                    // });
+                  } else {
+                     // If reminder was removed during edit, cancel the alarm
+                    chrome.runtime.sendMessage({
+                       action: 'cancelReminder',
+                       id: tabData.id
+                     });
+                  }
                 });
               }
-            });
+            } else {
+              // Add new tab
+              savedTabs.push(tabData);
+              chrome.storage.sync.set({ savedTabs }, () => {
+                showSuccessMessage('Tab saved successfully!');
+                // Reset form
+                tabNoteInput.value = '';
+                tabTagsInput.value = '';
+                reminderToggle.checked = false;
+                reminderOptions.classList.add('hidden');
+                repeatReminderToggle.checked = false;
+                repeatOptions.classList.add('hidden');
+                reminderDate.value = formatDateTimeForInput(new Date(Date.now() + 24 * 60 * 60 * 1000)); // Reset to tomorrow
+
+                // If a reminder was set, create an alarm
+                if (tabData.reminder) {
+                  const reminderTime = new Date(tabData.reminder).getTime();
+                  const alarmInfo = {
+                    when: reminderTime
+                  };
+
+                  // Add repeating logic
+                  if (tabData.repeatReminder === 'daily') {
+                    alarmInfo.periodInMinutes = 24 * 60; // Daily
+                  } else if (tabData.repeatReminder === 'weekly') {
+                    alarmInfo.periodInMinutes = 7 * 24 * 60; // Weekly
+                  } else if (tabData.repeatReminder === 'monthly') {
+                     console.warn('Monthly reminders are not fully supported with chrome.alarms. Setting a single reminder.');
+                  }
+
+                  chrome.alarms.create(tabData.id, alarmInfo);
+
+                  // No need to send message to background here, alarm listener in background handles notifications
+                  // chrome.runtime.sendMessage({
+                  //   action: 'setReminder',
+                  //   id: tabData.id,
+                  //   title: tabData.title,
+                  //   time: reminderTime,
+                  //   repeat: tabData.repeatReminder // Include repeat info in message
+                  // });
+                }
+              });
+            }
           });
         }
       });
@@ -244,6 +331,9 @@ document.addEventListener('DOMContentLoaded', () => {
             <button class="tab-action-btn delete-btn" data-id="${tab.id}">
               <i class="fas fa-trash"></i> Delete
             </button>
+            <button class="tab-action-btn edit-btn" data-id="${tab.id}">
+              <i class="fas fa-edit"></i> Edit
+            </button>
           </div>
         `;
         
@@ -276,6 +366,10 @@ document.addEventListener('DOMContentLoaded', () => {
           deleteTab(tab.id);
         });
         
+        tabElement.querySelector('.edit-btn').addEventListener('click', () => {
+          editTab(tab.id);
+        });
+        
         tabsListContainer.appendChild(tabElement);
       });
     }
@@ -295,6 +389,43 @@ document.addEventListener('DOMContentLoaded', () => {
           
           loadSavedTabs();
         });
+      });
+    }
+  
+    // Function to edit a tab
+    function editTab(id) {
+      chrome.storage.sync.get({ savedTabs: [] }, (data) => {
+        const savedTabs = data.savedTabs;
+        const tab = savedTabs.find(t => t.id === id);
+        
+        if (tab) {
+          editingTabIdInput.value = tab.id;
+          tabNoteInput.value = tab.notes;
+          tabTagsInput.value = tab.tags.join(',');
+          reminderToggle.checked = tab.reminder !== null;
+          repeatReminderToggle.checked = tab.repeatReminder !== null;
+          if (tab.reminder) {
+            reminderDate.value = formatDateTimeForInput(new Date(tab.reminder));
+            reminderOptions.classList.remove('hidden');
+            if (tab.repeatReminder) {
+              repeatOptions.classList.remove('hidden');
+              repeatFrequencySelect.value = tab.repeatReminder;
+            } else {
+              repeatOptions.classList.add('hidden');
+            }
+          } else {
+            reminderDate.value = '';
+            reminderOptions.classList.add('hidden');
+            repeatReminderToggle.checked = false;
+            repeatOptions.classList.add('hidden');
+          }
+          saveTabBtn.classList.add('active');
+          myTabsBtn.classList.remove('active');
+          saveTabPanel.classList.add('active');
+          myTabsPanel.classList.remove('active');
+          saveBtn.textContent = 'Update Tab';
+          cancelEditBtn.classList.remove('hidden');
+        }
       });
     }
   
@@ -463,5 +594,31 @@ document.addEventListener('DOMContentLoaded', () => {
     
       modal.appendChild(box);
       document.body.appendChild(modal);
+    }
+
+    // Function to cancel editing
+    function cancelEditing() {
+      editingTabIdInput.value = '';
+      tabNoteInput.value = '';
+      tabTagsInput.value = '';
+      reminderToggle.checked = false;
+      reminderOptions.classList.add('hidden');
+      repeatReminderToggle.checked = false;
+      repeatOptions.classList.add('hidden');
+      // Reset reminder date to tomorrow
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(9, 0, 0, 0);
+      reminderDate.value = formatDateTimeForInput(tomorrow);
+
+      saveBtn.textContent = 'Save Tab';
+      cancelEditBtn.classList.add('hidden');
+
+      // Optionally switch back to the 'My Tabs' view or stay on 'Save Tab'
+      // myTabsBtn.classList.add('active');
+      // saveTabBtn.classList.remove('active');
+      // myTabsPanel.classList.add('active');
+      // saveTabPanel.classList.remove('hidden'); // Assuming saveTabPanel is shown by default
+      // loadSavedTabs(); // Reload list if switched to 'My Tabs'
     }
   });

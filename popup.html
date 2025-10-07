@@ -30,27 +30,48 @@
       
       <div id="save-tab-panel" class="panel active">
         <div class="current-tab-info">
-          <div class="url-display" id="current-url">loading...</div>
-          <div class="title-display" id="current-title">loading...</div>
-        </div>
-        <div class="form-group">
-          <label for="tab-note">Notes</label>
-          <textarea id="tab-note" placeholder="What is this tab for? Add your thoughts..."></textarea>
-        </div>
-        <div class="form-group">
-          <label for="tab-tags">Tags (comma separated)</label>
-          <input type="text" id="tab-tags" placeholder="research, project, todo...">
-        </div>
-        <div class="form-group reminder-section">
-          <label for="reminder-toggle">
-            <input type="checkbox" id="reminder-toggle">
-            Set a reminder
-          </label>
-          <div id="reminder-options" class="hidden">
-            <input type="datetime-local" id="reminder-date" title="Select a date and time for the reminder" placeholder="YYYY-MM-DDTHH:MM">
+          <div class="info-item">
+            <strong>URL:</strong> <span id="current-url"></span>
+          </div>
+          <div class="info-item">
+            <strong>Title:</strong> <span id="current-title"></span>
           </div>
         </div>
-        <button id="save-btn" class="action-btn">Save This Tab</button>
+        <div class="form-group">
+          <label for="tab-note">Notes:</label>
+          <textarea id="tab-note" placeholder="Add notes about this tab..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="tab-tags">Tags (comma-separated):</label>
+          <input type="text" id="tab-tags" placeholder="e.g., research, important, to-read">
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="reminder-toggle">
+            Set Reminder
+          </label>
+        </div>
+        <div class="form-group hidden" id="reminder-options">
+          <label for="reminder-date">Reminder Time:</label>
+          <input type="datetime-local" id="reminder-date">
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="repeat-reminder-toggle">
+              Repeat Reminder
+            </label>
+          </div>
+          <div class="form-group hidden" id="repeat-options">
+            <label for="repeat-frequency">Repeat:</label>
+            <select id="repeat-frequency">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+        </div>
+        <input type="hidden" id="editing-tab-id">
+        <button id="save-btn" class="btn primary-btn">Save Tab</button>
+        <button id="cancel-edit-btn" class="btn secondary-btn hidden">Cancel Edit</button>
       </div>
       
       <div id="my-tabs-panel" class="panel">
