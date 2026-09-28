@@ -3,108 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TabNotes - Smart Tab Saver</title>
+  <title>TabNotes</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>🔖 TabNotes</h1>
-      <div class="subtitle">Your Mind, Organized – One Tab at a Time</div>
-      <div class="header-actions">
-        <button id="settings-btn" class="icon-btn" title="Settings">
-          <i class="fas fa-cog"></i>
-        </button>
-        <button id="export-import-btn" class="icon-btn" title="Export/Import">
-          <i class="fas fa-file-export"></i>
-        </button>
-      </div>
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>TabNotes</span></div>
+      <button id="export-import-btn" class="icon-button" type="button" aria-label="Open backup and import tools">⇅</button>
     </header>
-
-    <div class="tab-panel">
-      <div class="tab-buttons">
-        <button id="save-tab-btn" class="tab-btn active">Save Tab</button>
-        <button id="my-tabs-btn" class="tab-btn">My Tabs</button>
+    <nav class="view-switcher" aria-label="TabNotes views" role="tablist">
+      <button id="save-tab-btn" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="save-tab-panel">Save</button>
+      <button id="my-tabs-btn" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="my-tabs-panel">Library <span id="saved-count" class="count-badge">0</span></button>
+    </nav>
+    <section id="save-tab-panel" class="panel active" role="tabpanel" aria-labelledby="save-tab-btn">
+      <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
+      <div class="current-tab-card">
+        <div class="site-avatar" id="site-avatar" aria-hidden="true">↗</div>
+        <div class="current-tab-copy"><p class="eyebrow">Saving from</p><p id="current-title" class="current-title">Loading current tab…</p><p id="current-url" class="current-url"></p></div>
       </div>
-      
-      <div id="save-tab-panel" class="panel active">
-        <div class="current-tab-info">
-          <div class="info-item">
-            <strong>URL:</strong> <span id="current-url"></span>
-          </div>
-          <div class="info-item">
-            <strong>Title:</strong> <span id="current-title"></span>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="tab-note">Notes:</label>
-          <textarea id="tab-note" placeholder="Add notes about this tab..."></textarea>
-        </div>
-        <div class="form-group">
-          <label for="tab-tags">Tags (comma-separated):</label>
-          <input type="text" id="tab-tags" placeholder="e.g., research, important, to-read">
-        </div>
-        <div class="form-group">
-          <label>
-            <input type="checkbox" id="reminder-toggle">
-            Set Reminder
-          </label>
-        </div>
-        <div class="form-group hidden" id="reminder-options">
-          <label for="reminder-date">Reminder Time:</label>
-          <input type="datetime-local" id="reminder-date">
-          <div class="form-group">
-            <label>
-              <input type="checkbox" id="repeat-reminder-toggle">
-              Repeat Reminder
-            </label>
-          </div>
-          <div class="form-group hidden" id="repeat-options">
-            <label for="repeat-frequency">Repeat:</label>
-            <select id="repeat-frequency">
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-            </select>
-          </div>
-        </div>
+      <form id="tab-form" novalidate>
         <input type="hidden" id="editing-tab-id">
-        <button id="save-btn" class="btn primary-btn">Save Tab</button>
-        <button id="cancel-edit-btn" class="btn secondary-btn hidden">Cancel Edit</button>
-      </div>
-      
-      <div id="my-tabs-panel" class="panel">
-        <div class="search-filter">
-          <div class="search-section">
-            <input type="text" id="search-tabs" placeholder="Search tabs, notes, or tags...">
-          </div>
-          <div class="filter-section">
-            <label for="filter-by">Filter by:</label>
-            <select id="filter-by">
-              <option value="all">All</option>
-              <option value="today">Added Today</option>
-              <option value="reminders">With Reminders</option>
-            </select>
-          </div>
+        <div class="form-group"><label for="tab-note">Why save this?</label><textarea id="tab-note" maxlength="1000" placeholder="A useful detail, next step, or thought…"></textarea><p class="field-hint"><span id="note-count">0</span>/1000</p></div>
+        <div class="form-group"><label for="tab-tags">Tags <span class="optional">optional</span></label><input id="tab-tags" type="text" maxlength="160" placeholder="research, design, read later" autocomplete="off"><p class="field-hint">Separate tags with commas</p></div>
+        <div class="reminder-control">
+          <label class="switch-row" for="reminder-toggle"><span><strong>Remind me</strong><small>Bring this back when it matters.</small></span><input type="checkbox" id="reminder-toggle" role="switch"></label>
+          <div id="reminder-options" class="reminder-options hidden"><label for="reminder-date">When</label><input type="datetime-local" id="reminder-date"><label class="check-row" for="repeat-reminder-toggle"><input type="checkbox" id="repeat-reminder-toggle"> Repeat this reminder</label><select id="repeat-frequency" class="hidden" aria-label="Reminder repeat frequency"><option value="daily">Every day</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></div>
         </div>
-        
-        <div class="tags-filter" id="tags-filter">
-          <!-- Tags will be populated dynamically -->
-        </div>
-        
-        <div class="tabs-list" id="tabs-list">
-          <!-- Saved tabs will be populated dynamically -->
-          <div class="empty-state">
-            <i class="fas fa-bookmark"></i>
-            <p>No saved tabs yet. Start by saving your first tab!</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  
+        <div class="form-actions"><button id="save-btn" class="button button-primary" type="submit">Save tab</button><button id="cancel-edit-btn" class="button button-ghost hidden" type="button">Cancel</button></div>
+      </form>
+    </section>
+    <section id="my-tabs-panel" class="panel" role="tabpanel" aria-labelledby="my-tabs-btn" hidden>
+      <div class="library-toolbar"><label class="search-box" for="search-tabs"><span aria-hidden="true">⌕</span><input id="search-tabs" type="search" placeholder="Search your library"></label><select id="filter-by" aria-label="Filter saved tabs"><option value="all">All tabs</option><option value="today">Added today</option><option value="reminders">Has reminder</option></select></div>
+      <div id="tags-filter" class="tags-filter" aria-label="Filter by tag"></div><div id="tabs-list" class="tabs-list" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="storage.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
-

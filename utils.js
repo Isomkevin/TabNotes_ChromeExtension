@@ -179,6 +179,10 @@ class TabNotesUtils {
      */
     static importTabsFromJson(file) {
       return new Promise((resolve, reject) => {
+        if (file.size > 5 * 1024 * 1024) {
+          reject(new Error('The import file is larger than 5 MB'));
+          return;
+        }
         const reader = new FileReader();
         
         reader.onload = (event) => {
@@ -189,14 +193,13 @@ class TabNotesUtils {
               throw new Error('Invalid format: Expected an array of tabs');
             }
             
-            // Basic validation of each tab object
-            importedTabs.forEach((tab, index) => {
-              if (!tab.url || !tab.title || !tab.id) {
-                throw new Error(`Invalid tab at index ${index}: Missing required fields`);
+            const normalised = importedTabs.map((tab, index) => {
+              if (!TabNotesStore.validUrl(tab?.url)) {
+                throw new Error(`Invalid web address at item ${index + 1}`);
               }
+              return TabNotesStore.normalise(tab);
             });
-            
-            resolve(importedTabs);
+            resolve(TabNotesStore.normaliseAll(normalised));
           } catch (error) {
             reject(error);
           }

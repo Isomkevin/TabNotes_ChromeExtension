@@ -49,13 +49,19 @@ TabNotes/
 - Clicking "Open Tab" on the notification will open the tab immediately
 - If you miss a reminder while your browser was closed, you'll be notified when Chrome starts up again
 
+## Data and privacy
+
+- TabNotes only saves data in Chrome extension storage on the current device. It does not send browsing data to a server.
+- Existing 1.0 data is migrated from Chrome Sync to local extension storage on first run of version 1.1. This avoids Sync's small quota for a notes library.
+- Use Export regularly to create a portable JSON backup. Imports accept only valid HTTP/HTTPS tab records and safely skip duplicate URLs.
+
 ## Development Notes
 
 The extension uses the following Chrome Extension APIs:
 
-- `chrome.storage.sync` - For storing saved tabs and syncing across devices
+- `chrome.storage.local` - For a larger, reliable local saved-tab library
 - `chrome.tabs` - For accessing tab information and opening tabs
 - `chrome.notifications` - For displaying reminders
 - `chrome.alarms` - For scheduling reminders
 
-All data is stored locally in your Chrome profile and syncs with your Google account if Chrome sync is enabled
+The extension asks only for storage, tabs, notifications, and alarms permissions. It does not require access to page content or all websites.

@@ -29,29 +29,16 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Function to load tab count
     function loadTabCount() {
-      chrome.storage.sync.get({ savedTabs: [] }, (data) => {
-        if (chrome.runtime.lastError) {
-          console.error('Error retrieving saved tabs:', chrome.runtime.lastError);
-          tabCountElement.textContent = 'Error';
-          return;
-        }
-        const tabs = data.savedTabs;
-        tabCountElement.textContent = tabs.length;
-      });
+      TabNotesStore.getTabs().then(tabs => { tabCountElement.textContent = tabs.length; }).catch(() => { tabCountElement.textContent = 'Error'; });
     }
     
     // Function to export tabs
     function exportTabs() {
-      chrome.storage.sync.get({ savedTabs: [] }, (data) => {
-        const tabs = data.savedTabs;
-        
-        if (tabs.length === 0) {
-          alert('You have no saved tabs to export.');
-          return;
-        }
-        
+      TabNotesStore.getTabs().then(tabs => {
+        if (tabs.length === 0) { selectedFileDisplay.textContent = 'Nothing to export yet — save a tab first.'; return; }
         TabNotesUtils.exportTabsToJson(tabs);
-      });
+        selectedFileDisplay.textContent = `Exported ${tabs.length} saved ${tabs.length === 1 ? 'tab' : 'tabs'}.`;
+      }).catch(error => { selectedFileDisplay.textContent = `Could not export: ${error.message}`; });
     }
     
     // Function to handle file selection
@@ -65,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       
-      if (file.type !== 'application/json') {
+      if (!file.name.toLowerCase().endsWith('.json')) {
         selectedFileDisplay.textContent = 'Error: Please select a JSON file';
         importBtn.disabled = true;
         importDetails.style.display = 'none';
@@ -132,41 +119,16 @@ document.addEventListener('DOMContentLoaded', () => {
       
       TabNotesUtils.importTabsFromJson(file)
         .then(importedTabs => {
-          chrome.storage.sync.get({ savedTabs: [] }, (data) => {
-            const currentTabs = data.savedTabs;
-            
-            // Deduplicate tabs by URL
-            const existingUrls = new Set(currentTabs.map(tab => tab.url));
-            const newTabs = importedTabs.filter(tab => !existingUrls.has(tab.url));
-            const duplicateCount = importedTabs.length - newTabs.length;
-            
-            // Merge tabs
-            const mergedTabs = [...currentTabs, ...newTabs];
-            
-            // Save merged tabs
-            chrome.storage.sync.set({ savedTabs: mergedTabs }, () => {
-              const totalImported = newTabs.length;
-              
-              if (totalImported > 0) {
-                alert(`Successfully imported ${totalImported} new tabs! (${duplicateCount} duplicate tabs were skipped)`);
-              } else {
-                alert(`No new tabs imported. All ${duplicateCount} tabs already exist in your saved tabs.`);
-              }
-              
-              // Reset UI
-              importFileInput.value = '';
-              selectedFileDisplay.textContent = 'No file selected';
-              importBtn.disabled = true;
-              importDetails.style.display = 'none';
-              
-              // Update tab count
-              loadTabCount();
-            });
+          return TabNotesStore.getTabs().then(currentTabs => {
+            const knownUrls = new Set(currentTabs.map(tab => tab.url));
+            const newTabs = importedTabs.filter(tab => !knownUrls.has(tab.url));
+            return TabNotesStore.setTabs([...currentTabs, ...newTabs]).then(() => ({ added: newTabs.length, duplicates: importedTabs.length - newTabs.length }));
+          }).then(result => {
+            selectedFileDisplay.textContent = result.added ? `Imported ${result.added} tabs. ${result.duplicates} existing URLs were kept.` : `No new tabs imported. ${result.duplicates} existing URLs were kept.`;
+            importFileInput.value = ''; importBtn.disabled = true; importDetails.style.display = 'none'; loadTabCount();
           });
         })
-        .catch(error => {
-          alert(`Error importing tabs: ${error.message}`);
-        });
+        .catch(error => { selectedFileDisplay.textContent = `Could not import: ${error.message}`; });
     }
     
     // Helper function to format file size
